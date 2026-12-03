@@ -10,25 +10,106 @@ function Login() {
   const [password, setpassword] = useState("");
   const [loading, setloading] = useState(false);
   const [error, seterror] = useState("");
+
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
 
+  // ==========================================
+  // STRONG LOGIN INPUT VALIDATION
+  // ==========================================
+
+  const validateLogin = () => {
+    // ------------------------------------------
+    // EMAIL
+    // ------------------------------------------
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    if (!cleanEmail) {
+      return "Please enter your email";
+    }
+
+    // Maximum valid email length
+    if (cleanEmail.length > 254) {
+      return "Email address is too long";
+    }
+
+    // No whitespace anywhere
+    if (/\s/.test(cleanEmail)) {
+      return "Email address cannot contain spaces";
+    }
+
+    // Practical email format validation
+    const emailRegex =
+      /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
+
+    if (!emailRegex.test(cleanEmail)) {
+      return "Please enter a valid email address";
+    }
+
+    // Reject consecutive dots
+    if (cleanEmail.includes("..")) {
+      return "Email address cannot contain consecutive dots";
+    }
+
+    // ------------------------------------------
+    // PASSWORD
+    // ------------------------------------------
+
+    if (!password) {
+      return "Please enter your password";
+    }
+
+    // Prevent unnecessarily huge input
+    if (password.length > 64) {
+      return "Password must not exceed 64 characters";
+    }
+
+    // Password should not have leading/trailing spaces
+    if (password !== password.trim()) {
+      return "Password cannot start or end with a space";
+    }
+
+    // Reject invisible/control characters
+    if (/[\u0000-\u001F\u007F]/.test(password)) {
+      return "Password contains invalid characters";
+    }
+
+    return "";
+  };
+
+  // ==========================================
+  // LOGIN
+  // ==========================================
+
   const Handlelogin = async (e) => {
     e.preventDefault();
+
+    // Clear previous error
     seterror("");
 
-    if (email === "") {
-      return seterror("Please enter your email");
+    // Prevent multiple simultaneous requests
+    if (loading) {
+      return;
     }
-    if (password === "") {
-      return seterror("Please enter your password");
+
+    // Run validation before API request
+    const validationError = validateLogin();
+
+    if (validationError) {
+      seterror(validationError);
+      return;
     }
 
     try {
       setloading(true);
-      await login(email, password);
+
+      // Keep existing login API structure
+      await login(email.trim().toLowerCase(), password);
+
       const redirectTo = location.state?.from || "/";
+
       navigate(redirectTo, { replace: true });
     } catch (error) {
       seterror(error.response?.data?.message || "Login failed");
@@ -44,6 +125,7 @@ function Login() {
       <div className="min-h-screen w-full bg-gradient-to-br from-slate-950 via-slate-900 to-black pt-[80px] px-4 flex justify-center items-center overflow-hidden">
         {/* Background Glow */}
         <div className="absolute top-20 left-10 h-72 w-72 bg-blue-500/20 blur-[120px] rounded-full animate-pulse"></div>
+
         <div className="absolute bottom-20 right-10 h-72 w-72 bg-cyan-500/20 blur-[120px] rounded-full animate-pulse"></div>
 
         <div className="relative w-full max-w-[340px]">
@@ -67,21 +149,30 @@ function Login() {
             <p className="text-slate-400 text-sm mb-5 ml-[70px]">
               Login to access all features.
             </p>
+
             {error && (
               <p className="text-red-500 font-semibold text-sm mb-3 text-center">
                 {error}
               </p>
             )}
 
-            <form className="space-y-3" onSubmit={Handlelogin}>
+            <form className="space-y-3" onSubmit={Handlelogin} noValidate>
               {/* Email */}
               <div className="relative">
                 <FaEnvelope className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm" />
+
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setemail(e.target.value)}
+                  onChange={(e) => {
+                    setemail(e.target.value);
+                    if (error) seterror("");
+                  }}
                   placeholder="Email Address"
+                  maxLength={254}
+                  autoComplete="email"
+                  inputMode="email"
+                  spellCheck="false"
                   className="w-full h-11 pl-11 pr-4 rounded-xl bg-white/5 border border-white/10 text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-cyan-500 transition-all duration-300"
                 />
               </div>
@@ -89,11 +180,18 @@ function Login() {
               {/* Password */}
               <div className="relative">
                 <FaLock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm" />
+
                 <input
                   type="password"
                   value={password}
-                  onChange={(e) => setpassword(e.target.value)}
+                  onChange={(e) => {
+                    setpassword(e.target.value);
+                    if (error) seterror("");
+                  }}
                   placeholder="Password"
+                  maxLength={64}
+                  autoComplete="current-password"
+                  spellCheck="false"
                   className="w-full h-11 pl-11 pr-4 rounded-xl bg-white/5 border border-white/10 text-white text-sm placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-all duration-300"
                 />
               </div>

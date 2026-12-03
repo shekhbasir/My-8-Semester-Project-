@@ -31,7 +31,7 @@ const corsOption = {
 const io = new Server(server, {
   cors: corsOption,
 });
-
+//this is the realtime connection this is the final
 app.use(express.json());
 app.use(cors(corsOption));
 app.use(express.urlencoded({ extended: true }));

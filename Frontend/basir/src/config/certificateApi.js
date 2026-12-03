@@ -3,8 +3,7 @@ import axios from "axios";
 import { attachAuthInterceptor } from "./authInterceptor";
 
 const certificateApi = axios.create({
-  baseURL:
-    "https://multi-agent-system-final-project.onrender.com/api/certificate",
+  baseURL: "http://localhost:7000/api/certificate",
   withCredentials: true,
 });
 

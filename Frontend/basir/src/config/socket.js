@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 
-const socket = io("https://multi-agent-system-final-project.onrender.com", {
+const socket = io("http://localhost:7000", {
   withCredentials: true,
   autoConnect: true,
 });

@@ -3,8 +3,7 @@ import axios from "axios";
 import { attachAuthInterceptor } from "./authInterceptor";
 
 const whiteboardApi = axios.create({
-  baseURL:
-    "https://multi-agent-system-final-project.onrender.com/api/whiteboard",
+  baseURL: "http://localhost:7000/api/whiteboard",
   withCredentials: true,
 });
 
